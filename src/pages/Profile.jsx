@@ -17,6 +17,7 @@ import { Link } from "react-router-dom";
 import { normalizeUrl } from "@/lib/urls";
 import ImageUploadField from "@/components/profile/ImageUploadField";
 import { ACCOUNT_TYPES, getAccountType } from "@/lib/accountTypes";
+import FarmerListingSection from "@/components/profile/FarmerListingSection";
 
 const QUICK_LINKS = [
   { label: "Browse Map", icon: Map, to: "/Map", color: "bg-green-50 text-green-700 border-green-100" },
@@ -353,6 +354,8 @@ export default function Profile() {
               Complete your {isFarmer ? "farm profile" : "vendor profile"} by clicking <strong>Edit Profile</strong> above — add your {isFarmer ? "farm name" : "business name"}, what you grow or offer, and payment options.
             </div>
           )}
+
+          {isFarmer && <FarmerListingSection user={user} />}
 
           <div className="grid grid-cols-2 gap-3 pt-1">
             <Link to="/Feed?category=Resource+Tip"

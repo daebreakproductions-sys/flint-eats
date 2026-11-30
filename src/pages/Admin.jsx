@@ -9,13 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import SelectDrawer from "@/components/ui/SelectDrawer";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { Pencil, Trash2, Plus, MapPin, BookOpen, Save, X, Users, Mail, BarChart2, ShieldCheck } from "lucide-react";
+import { Pencil, Trash2, Plus, MapPin, BookOpen, Save, X, Users, Mail, BarChart2, ShieldCheck, Sprout } from "lucide-react";
 import { TYPE_CONFIG } from "@/components/map/MapLegend";
 import { toast } from "sonner";
 import UsersTab from "@/components/admin/UsersTab";
 import NewsletterTab from "@/components/admin/NewsletterTab";
 import MetricsTab from "@/components/admin/MetricsTab";
 import EducationTab from "@/components/admin/EducationTab";
+import FarmsTab from "@/components/admin/FarmsTab";
 
 const EMPTY_RESOURCE = {
   name: "", address: "", phone: "", lat: "", lng: "",
@@ -181,6 +182,10 @@ export default function Admin() {
               <BookOpen className="w-4 h-4" />
               <span>Education</span>
             </TabsTrigger>
+            <TabsTrigger value="farms" className="flex items-center gap-1.5 whitespace-nowrap">
+              <Sprout className="w-4 h-4" />
+              <span>Farms</span>
+            </TabsTrigger>
             <TabsTrigger value="users" className="flex items-center gap-1.5 whitespace-nowrap">
               <Users className="w-4 h-4" />
               <span>Users</span>
@@ -285,6 +290,10 @@ export default function Admin() {
 
         <TabsContent value="education">
           <EducationTab />
+        </TabsContent>
+
+        <TabsContent value="farms">
+          <FarmsTab />
         </TabsContent>
 
         <TabsContent value="users">

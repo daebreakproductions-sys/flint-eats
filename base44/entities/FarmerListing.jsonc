@@ -1,0 +1,104 @@
+{
+  "name": "FarmerListing",
+  "type": "object",
+  "properties": {
+    "farm_name": {
+      "type": "string",
+      "description": "Public name of the farm or producer"
+    },
+    "owner_email": {
+      "type": "string",
+      "description": "Account email of the farmer who manages this listing"
+    },
+    "contact_name": {
+      "type": "string",
+      "description": "Person to contact at the farm"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string",
+      "description": "Public contact email for the farm"
+    },
+    "website": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string",
+      "description": "Farm address or where the producer sells"
+    },
+    "produce": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Produce grown or offered"
+    },
+    "availability": {
+      "type": "string",
+      "description": "Season, market days, pickup or delivery details"
+    },
+    "practices": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Farming practices used"
+    },
+    "practices_notes": {
+      "type": "string",
+      "description": "Details about how the farm grows its food"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "is_published": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "farm_name",
+    "owner_email"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.owner_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

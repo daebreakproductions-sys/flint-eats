@@ -12,6 +12,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger, Drawer
 import SelectDrawer from "@/components/ui/SelectDrawer";
 import PullToRefresh from "@/components/ui/PullToRefresh";
 import ResourceDetailDialog from "@/components/resources/ResourceDetailDialog";
+import FarmsView from "@/components/directory/FarmsView";
 import { normalizeUrl, telHref } from "@/lib/urls";
 
 const BENEFIT_BADGES = [
@@ -157,6 +158,10 @@ export default function Directory() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [selected, setSelected] = useState(null);
+  const [view, setView] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get("view") === "farms" ? "farms" : "places";
+  });
 
   const { data: user = null } = useQuery({
     queryKey: ["me"],
@@ -203,10 +208,34 @@ export default function Directory() {
   }, [resources, typeFilter, benefitFilter, search]);
 
   return (
-    <PullToRefresh onRefresh={() => qc.invalidateQueries({ queryKey: ["food-resources"] })}>
+    <PullToRefresh onRefresh={() => {
+      qc.invalidateQueries({ queryKey: ["food-resources"] });
+      qc.invalidateQueries({ queryKey: ["farmer-listings"] });
+    }}>
     <div className="max-w-4xl mx-auto px-4 py-6 pb-20 md:pb-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-4">Food Resource Directory</h1>
+      <h1 className="text-2xl font-bold text-gray-900 mb-3">
+        {view === "farms" ? "Local Farms & Producers" : "Food Resource Directory"}
+      </h1>
 
+      <div className="inline-flex p-1 bg-gray-100 rounded-xl mb-4">
+        <button
+          onClick={() => setView("places")}
+          className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${view === "places" ? "bg-white text-green-800 shadow-sm" : "text-gray-600"}`}
+        >
+          Places
+        </button>
+        <button
+          onClick={() => setView("farms")}
+          className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-all ${view === "farms" ? "bg-white text-green-800 shadow-sm" : "text-gray-600"}`}
+        >
+          Farms
+        </button>
+      </div>
+
+      {view === "farms" ? (
+        <FarmsView user={user} />
+      ) : (
+      <>
       <div className="flex gap-2 mb-4">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
@@ -264,6 +293,8 @@ export default function Directory() {
         onOpenChange={open => { if (!open) setSelected(null); }}
         user={user}
       />
+      </>
+      )}
     </div>
     </PullToRefresh>
   );
