@@ -1,8 +1,10 @@
+import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin } from "lucide-react";
+import { MapPin, Map } from "lucide-react";
 
 export default function FarmerCard({ farm, onOpen }) {
+  const navigate = useNavigate();
   return (
     <Card
       onClick={() => onOpen(farm)}
@@ -46,6 +48,14 @@ export default function FarmerCard({ farm, onOpen }) {
                 <span className="text-xs text-gray-400 self-center">+{farm.practices.length - 3}</span>
               )}
             </div>
+          )}
+          {farm.lat && farm.lng && (
+            <button
+              onClick={(e) => { e.stopPropagation(); navigate(`/Map?id=farm-${farm.id}`); }}
+              className="mt-2 inline-flex items-center gap-1 text-xs text-green-700 hover:underline font-medium"
+            >
+              <Map className="w-3 h-3" /> View on Map
+            </button>
           )}
         </div>
       </div>

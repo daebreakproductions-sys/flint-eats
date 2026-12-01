@@ -1,4 +1,5 @@
-import { Phone, MapPin, Globe, Mail, CalendarDays, Sprout } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Phone, MapPin, Globe, Mail, CalendarDays, Sprout, Map } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { normalizeUrl, telHref } from "@/lib/urls";
@@ -69,6 +70,16 @@ export default function FarmerDetailDialog({ farm, open, onOpenChange }) {
             <p className="text-xs text-muted-foreground">Contact: {farm.contact_name}</p>
           )}
         </div>
+
+        {farm.lat && farm.lng && (
+          <Link
+            to={`/Map?id=farm-${farm.id}`}
+            onClick={() => onOpenChange(false)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-700 text-white text-sm font-medium px-4 py-2 hover:bg-green-800 transition-colors"
+          >
+            <Map className="w-4 h-4" /> View on Map
+          </Link>
+        )}
 
         {farm.produce?.length > 0 && (
           <div className="border-t border-border pt-3">

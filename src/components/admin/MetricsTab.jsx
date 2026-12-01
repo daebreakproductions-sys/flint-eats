@@ -187,7 +187,11 @@ function RecentActivity({ posts, reviews, users }) {
 }
 
 export default function MetricsTab() {
-  const { data: users } = useQuery({ queryKey: ["metrics-users"], queryFn: () => base44.entities.User.list() });
+  // Same source as the Users tab, so every admin tab reports one user count
+  const { data: users } = useQuery({
+    queryKey: ["users-admin"],
+    queryFn: async () => (await base44.functions.invoke("listAllUsers", {})).data.users || [],
+  });
   const { data: allResources } = useQuery({ queryKey: ["metrics-all-resources"], queryFn: () => base44.entities.FoodResource.list("name", 2000) });
   const { data: posts } = useQuery({ queryKey: ["metrics-posts"], queryFn: () => base44.entities.Post.list("-created_date", 1000) });
   const { data: reviews } = useQuery({ queryKey: ["metrics-reviews"], queryFn: () => base44.entities.Review.list("-created_date", 500) });
@@ -195,10 +199,12 @@ export default function MetricsTab() {
 
   const { data: farms } = useQuery({ queryKey: ["metrics-farms"], queryFn: () => base44.entities.FarmerListing.list("-created_date", 1000) });
 
+  const publishedFarms = farms?.filter(f => f.is_published);
   const activeResources = allResources?.filter(r => r.is_active);
-  const newLocations = allResources && farms ? [...allResources, ...farms] : undefined;
+  // Both location cards read the same set (active resources + published farms)
+  const activeLocations = allResources && publishedFarms ? [...activeResources, ...publishedFarms] : undefined;
   const monthCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
-  const newThisMonth = newLocations?.filter(i => new Date(i.created_date).getTime() > monthCutoff).length;
+  const newThisMonth = activeLocations?.filter(i => new Date(i.created_date).getTime() > monthCutoff).length;
   const tips = posts?.filter(p => p.category === "Resource Tip");
 
   const totalLikes = posts?.reduce((sum, p) => sum + (p.likes || 0), 0) ?? 0;
@@ -208,9 +214,9 @@ export default function MetricsTab() {
       {/* Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <MetricCard icon={Users} label="Registered Users" value={users?.length} color="bg-blue-500" recent={countRecent(users)} />
-        <MetricCard icon={MapPin} label="Active Resources" value={activeResources?.length} color="bg-green-600" recent={countRecent(activeResources)} />
-        <MetricCard icon={Sprout} label="Farms & Gardens" value={farms?.length} color="bg-lime-600" recent={countRecent(farms)} />
-        <MetricCard icon={MapPin} label="New Locations (30 days)" value={newThisMonth} color="bg-teal-600" recent={countRecent(newLocations)} emptyHint="Resources, farms and gardens added to the app." />
+        <MetricCard icon={MapPin} label="Active Locations" value={activeLocations?.length} color="bg-green-600" recent={countRecent(activeLocations)} />
+        <MetricCard icon={Sprout} label="Farms & Gardens" value={publishedFarms?.length} color="bg-lime-600" recent={countRecent(publishedFarms)} />
+        <MetricCard icon={MapPin} label="New Locations (30 days)" value={newThisMonth} color="bg-teal-600" recent={countRecent(activeLocations)} emptyHint="Resources, farms and gardens added to the app." />
         <MetricCard icon={FileText} label="Total Posts" value={posts?.length} color="bg-purple-500" recent={countRecent(posts)} />
         <MetricCard
           icon={Star} label="Reviews" value={reviews?.length} color="bg-yellow-500"

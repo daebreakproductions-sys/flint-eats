@@ -11,6 +11,7 @@ import { UserPlus, Search, Mail, Building2, Shield, Save, X, Eye } from "lucide-
 import { toast } from "sonner";
 import { setPovRole } from "@/components/admin/PovBanner";
 import { useNavigate } from "react-router-dom";
+import { ACCOUNT_TYPES, getAccountType } from "@/lib/accountTypes";
 
 export const ROLE_CONFIG = {
   admin: { label: "Admin", color: "bg-green-700 text-white", description: "Full platform access, manages all data and users" },
@@ -78,13 +79,17 @@ function InviteForm({ onClose }) {
   );
 }
 
-function UserRow({ user, onRoleChange, onViewAs }) {
+function UserRow({ user, onSave, onViewAs }) {
   const [editing, setEditing] = useState(false);
   const [selectedRole, setSelectedRole] = useState(user.role || "user");
+  const [selectedType, setSelectedType] = useState(user.account_type || "");
   const cfg = ROLE_CONFIG[user.role] || ROLE_CONFIG.user;
+  const typeCfg = user.account_type ? getAccountType(user.account_type) : null;
 
   const handleSave = () => {
-    onRoleChange(user.id, selectedRole);
+    const data = { role: selectedRole };
+    if (selectedType) data.account_type = selectedType;
+    onSave(user.id, data);
     setEditing(false);
   };
 
@@ -108,14 +113,22 @@ function UserRow({ user, onRoleChange, onViewAs }) {
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
         {editing ? (
           <>
             <Select value={selectedRole} onValueChange={setSelectedRole}>
-              <SelectTrigger className="w-44 h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-40 h-8 text-xs"><SelectValue placeholder="Role" /></SelectTrigger>
               <SelectContent>
                 {Object.entries(ROLE_CONFIG).map(([k, { label }]) => (
                   <SelectItem key={k} value={k} className="text-xs">{label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={selectedType} onValueChange={setSelectedType}>
+              <SelectTrigger className="w-40 h-8 text-xs"><SelectValue placeholder="Account type" /></SelectTrigger>
+              <SelectContent>
+                {ACCOUNT_TYPES.map(({ value, label, icon }) => (
+                  <SelectItem key={value} value={value} className="text-xs">{icon} {label}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
@@ -129,8 +142,9 @@ function UserRow({ user, onRoleChange, onViewAs }) {
         ) : (
           <>
             <Badge className={cfg.color + " text-xs"}>{cfg.label}</Badge>
+            {typeCfg && <Badge variant="outline" className="text-xs">{typeCfg.icon} {typeCfg.label}</Badge>}
             <Button variant="ghost" size="sm" className="h-8 text-xs" onClick={() => setEditing(true)}>
-              <Shield className="w-3.5 h-3.5 mr-1" /> Change Role
+              <Shield className="w-3.5 h-3.5 mr-1" /> Edit
             </Button>
             <Button variant="ghost" size="sm" className="h-8 text-xs text-amber-600 hover:text-amber-700 hover:bg-amber-50" onClick={() => onViewAs(user.role || "user")}>
               <Eye className="w-3.5 h-3.5 mr-1" /> View As
@@ -163,9 +177,9 @@ export default function UsersTab() {
     window.location.reload();
   };
 
-  const updateRoleMutation = useMutation({
-    mutationFn: ({ id, role }) => base44.entities.User.update(id, { role }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["users-admin"] }); toast.success("Role updated!"); },
+  const updateUserMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.User.update(id, data),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["users-admin"] }); toast.success("Account updated!"); },
   });
 
   const filtered = users.filter(u => {
@@ -231,7 +245,7 @@ export default function UsersTab() {
         ) : (
           <div className="space-y-2 max-h-[600px] overflow-y-auto">
             {filtered.map(u => (
-              <UserRow key={u.id} user={u} onRoleChange={(id, role) => updateRoleMutation.mutate({ id, role })} onViewAs={handleViewAs} />
+              <UserRow key={u.id} user={u} onSave={(id, data) => updateUserMutation.mutate({ id, data })} onViewAs={handleViewAs} />
             ))}
             {filtered.length === 0 && (
               <p className="text-center py-10 text-muted-foreground text-sm">No users found.</p>
@@ -241,7 +255,7 @@ export default function UsersTab() {
 
         {/* Role legend */}
         <div className="mt-6 pt-4 border-t">
-          <p className="text-xs font-semibold text-muted-foreground mb-2">ACCOUNT TYPES</p>
+          <p className="text-xs font-semibold text-muted-foreground mb-2">ROLES</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {Object.entries(ROLE_CONFIG).map(([role, { label, color, description }]) => (
               <div key={role} className="flex items-start gap-2">

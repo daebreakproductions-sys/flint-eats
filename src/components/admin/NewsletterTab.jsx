@@ -5,16 +5,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Download, Mail, Users, Calendar } from "lucide-react";
+import { Search, Download, Users, Calendar, Sprout } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import { ROLE_CONFIG } from "@/components/admin/UsersTab";
+import { getAccountType } from "@/lib/accountTypes";
 
 function exportCSV(users) {
-  const headers = ["Full Name", "Email", "Role", "Joined Date"];
+  const headers = ["Full Name", "Email", "Role", "Account Type", "Joined Date"];
   const rows = users.map(u => [
     u.full_name || "",
     u.email || "",
     ROLE_CONFIG[u.role]?.label || u.role || "user",
+    u.account_type ? getAccountType(u.account_type).label : "",
     u.created_date ? format(parseISO(u.created_date), "yyyy-MM-dd") : "",
   ]);
   const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(",")).join("\n");
@@ -30,9 +32,10 @@ function exportCSV(users) {
 export default function NewsletterTab() {
   const [search, setSearch] = useState("");
 
+  // Same source as the Users and Metrics tabs, so audience totals always match
   const { data: users = [], isLoading } = useQuery({
-    queryKey: ["users-newsletter"],
-    queryFn: () => base44.entities.User.list("-created_date", 1000),
+    queryKey: ["users-admin"],
+    queryFn: async () => (await base44.functions.invoke("listAllUsers", {})).data.users || [],
   });
 
   const filtered = users.filter(u => {
@@ -41,7 +44,6 @@ export default function NewsletterTab() {
     return u.email?.toLowerCase().includes(q) || u.full_name?.toLowerCase().includes(q);
   });
 
-  // Stats
   const totalCount = users.length;
   const thisMonth = users.filter(u => {
     if (!u.created_date) return false;
@@ -49,6 +51,7 @@ export default function NewsletterTab() {
     const now = new Date();
     return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
   }).length;
+  const farmers = users.filter(u => u.account_type === "farmer").length;
 
   return (
     <div className="space-y-4">
@@ -83,12 +86,12 @@ export default function NewsletterTab() {
         <Card>
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center">
-                <Mail className="w-5 h-5 text-purple-700" />
+              <div className="w-9 h-9 rounded-xl bg-lime-100 flex items-center justify-center">
+                <Sprout className="w-5 h-5 text-lime-700" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-gray-900">{totalCount}</p>
-                <p className="text-xs text-gray-500">Newsletter Audience</p>
+                <p className="text-2xl font-bold text-gray-900">{farmers}</p>
+                <p className="text-xs text-gray-500">Farmers &amp; Producers</p>
               </div>
             </div>
           </CardContent>
@@ -136,12 +139,14 @@ export default function NewsletterTab() {
                     <th className="text-left py-2 pr-4">Name</th>
                     <th className="text-left py-2 pr-4">Email</th>
                     <th className="text-left py-2 pr-4">Role</th>
+                    <th className="text-left py-2 pr-4">Account Type</th>
                     <th className="text-left py-2">Joined</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map(u => {
                     const cfg = ROLE_CONFIG[u.role] || ROLE_CONFIG.user;
+                    const typeCfg = u.account_type ? getAccountType(u.account_type) : null;
                     return (
                       <tr key={u.id} className="border-b last:border-0 hover:bg-gray-50">
                         <td className="py-2.5 pr-4">
@@ -160,6 +165,9 @@ export default function NewsletterTab() {
                         <td className="py-2.5 pr-4">
                           <Badge className={cfg.color + " text-xs"}>{cfg.label}</Badge>
                         </td>
+                        <td className="py-2.5 pr-4 text-gray-600 text-xs whitespace-nowrap">
+                          {typeCfg ? `${typeCfg.icon} ${typeCfg.label}` : "—"}
+                        </td>
                         <td className="py-2.5 text-gray-500 text-xs whitespace-nowrap">
                           {u.created_date ? format(parseISO(u.created_date), "MMM d, yyyy") : "—"}
                         </td>
@@ -168,7 +176,7 @@ export default function NewsletterTab() {
                   })}
                   {filtered.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="text-center py-10 text-gray-400">No members found.</td>
+                      <td colSpan={5} className="text-center py-10 text-gray-400">No members found.</td>
                     </tr>
                   )}
                 </tbody>
