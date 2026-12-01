@@ -6,7 +6,7 @@ import L from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import { base44 } from "@/api/base44Client";
 import MapFilters from "@/components/map/MapFilters";
-import MapLegend, { TYPE_CONFIG } from "@/components/map/MapLegend";
+import MapLegend, { MAP_TYPE_CONFIG as TYPE_CONFIG } from "@/components/map/MapLegend";
 import ResourcePopup from "@/components/map/ResourcePopup";
 import "leaflet/dist/leaflet.css";
 import "react-leaflet-cluster/lib/assets/MarkerCluster.css";
@@ -105,8 +105,22 @@ export default function MapPage() {
   const markerRefs = useRef({});
   // Load resources once on mount
   useEffect(() => {
-    base44.entities.FoodResource.filter({ is_active: true }, "name", 2000)
-      .then(raw => {
+    const farmsPromise = base44.entities.FarmerListing.filter({ is_published: true }, "farm_name", 1000)
+      .then(farms => farms.filter(f => f.lat && f.lng).map(f => ({
+        id: `farm-${f.id}`,
+        isFarm: true,
+        name: f.farm_name,
+        address: f.address,
+        phone: f.phone,
+        lat: f.lat,
+        lng: f.lng,
+        type: f.category === "Community Garden" || f.category === "School Garden" ? "Garden" : "Farm",
+        notes: [f.category, f.rating ? `⭐ ${f.rating}` : null, f.description || f.availability].filter(Boolean).join(" · "),
+        url: f.website,
+      })))
+      .catch(() => []);
+    Promise.all([base44.entities.FoodResource.filter({ is_active: true }, "name", 2000), farmsPromise])
+      .then(([raw, farmItems]) => {
         const clean = raw.map(r => ({
           id: r.id,
           name: r.name,
@@ -132,7 +146,7 @@ export default function MapPage() {
           const key = r.source_id || r.id;
           if (!seen.has(key)) seen.set(key, r);
         }
-        setResources(Array.from(seen.values()));
+        setResources([...Array.from(seen.values()), ...farmItems]);
       })
       .finally(() => setIsLoading(false));
   }, []);

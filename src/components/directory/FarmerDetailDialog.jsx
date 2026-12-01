@@ -12,8 +12,9 @@ export default function FarmerDetailDialog({ farm, open, onOpenChange }) {
         <DialogHeader>
           <DialogTitle className="leading-tight">{farm.farm_name}</DialogTitle>
           <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <Sprout className="w-3.5 h-3.5 text-green-700" /> Local farm / producer
+            <Sprout className="w-3.5 h-3.5 text-green-700" /> {farm.category || "Local farm / producer"}{farm.rating ? ` · ⭐ ${farm.rating}` : ""}
           </p>
+          {farm.description && <p className="text-sm text-muted-foreground">{farm.description}</p>}
         </DialogHeader>
 
         {farm.image_url && (

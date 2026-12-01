@@ -2,7 +2,7 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { TYPE_CONFIG } from "./MapLegend";
+import { MAP_TYPE_CONFIG as TYPE_CONFIG } from "./MapLegend";
 
 const BENEFIT_FILTERS = [
   { key: "ebt_accepted", label: "EBT/SNAP", color: "bg-blue-100 text-blue-800 border-blue-300" },

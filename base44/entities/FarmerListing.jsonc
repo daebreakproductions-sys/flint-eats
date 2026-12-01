@@ -10,6 +10,30 @@
       "type": "string",
       "description": "Account email of the farmer who manages this listing"
     },
+    "category": {
+      "type": "string",
+      "enum": [
+        "Community Garden",
+        "School Garden",
+        "Market Farm",
+        "Farm"
+      ],
+      "default": "Farm"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Community rating from the partner list (0-5)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Short description of the location"
+    },
+    "lat": {
+      "type": "number"
+    },
+    "lng": {
+      "type": "number"
+    },
     "contact_name": {
       "type": "string",
       "description": "Person to contact at the farm"

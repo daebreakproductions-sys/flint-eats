@@ -26,6 +26,12 @@ export default function FarmerCard({ farm, onOpen }) {
               <span className="line-clamp-1">{farm.address}</span>
             </div>
           )}
+          {(farm.category || farm.rating) && (
+            <p className="text-xs text-green-700 mt-0.5">
+              {[farm.category, farm.rating ? `⭐ ${farm.rating}` : null].filter(Boolean).join(" · ")}
+            </p>
+          )}
+          {farm.description && <p className="mt-1 text-xs text-gray-500 line-clamp-2">{farm.description}</p>}
           {farm.produce?.length > 0 && (
             <p className="mt-1 text-xs text-gray-500 line-clamp-1">🌱 {farm.produce.join(" · ")}</p>
           )}

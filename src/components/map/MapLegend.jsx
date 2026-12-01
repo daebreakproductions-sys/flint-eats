@@ -8,11 +8,19 @@ export const TYPE_CONFIG = {
   Convenience:    { color: "#ca8a04", emoji: "🏪", label: "Convenience Store" },
 };
 
+// Farm directory listings shown on the map (not used for FoodResource forms)
+export const FARM_TYPE_CONFIG = {
+  Garden: { color: "#65a30d", emoji: "🌱", label: "Community / School Garden" },
+  Farm:   { color: "#15803d", emoji: "🥕", label: "Farm / Producer" },
+};
+
+export const MAP_TYPE_CONFIG = { ...TYPE_CONFIG, ...FARM_TYPE_CONFIG };
+
 export default function MapLegend() {
   return (
     <div className="p-3 text-xs">
       <div className="grid grid-cols-2 gap-1">
-        {Object.entries(TYPE_CONFIG).map(([type, { emoji, label }]) => (
+        {Object.entries(MAP_TYPE_CONFIG).map(([type, { emoji, label }]) => (
           <div key={type} className="flex items-center gap-1.5">
             <span className="text-base leading-none">{emoji}</span>
             <span className="text-gray-600">{label}</span>

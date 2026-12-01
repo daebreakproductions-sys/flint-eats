@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Phone, MapPin, Clock, Globe } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { TYPE_CONFIG } from "./MapLegend";
+import { MAP_TYPE_CONFIG as TYPE_CONFIG } from "./MapLegend";
 import { base44 } from "@/api/base44Client";
 import ResourceReviews from "@/components/resources/ResourceReviews";
 import { normalizeUrl, telHref } from "@/lib/urls";
@@ -70,9 +70,11 @@ export default function ResourcePopup({ resource }) {
         <p className="mt-2 text-xs text-gray-500 border-t pt-1">{resource.notes}</p>
       )}
 
-      <div className="mt-3 pt-2 border-t">
-        <ResourceReviews resourceId={resource.id} user={user} compact />
-      </div>
+      {!resource.isFarm && (
+        <div className="mt-3 pt-2 border-t">
+          <ResourceReviews resourceId={resource.id} user={user} compact />
+        </div>
+      )}
     </div>
   );
 }

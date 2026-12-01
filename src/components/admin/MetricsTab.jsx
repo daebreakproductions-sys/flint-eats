@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users, MapPin, FileText, Star, MessageSquare, CalendarDays, TrendingUp, TrendingDown, Minus, Clock } from "lucide-react";
+import { Sprout, Users, MapPin, FileText, Star, MessageSquare, CalendarDays, TrendingUp, TrendingDown, Minus, Clock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
 // How many of this entity were created in the last 7 days
@@ -193,7 +193,12 @@ export default function MetricsTab() {
   const { data: reviews } = useQuery({ queryKey: ["metrics-reviews"], queryFn: () => base44.entities.Review.list("-created_date", 500) });
   const { data: events } = useQuery({ queryKey: ["metrics-events"], queryFn: () => base44.entities.Event.list() });
 
+  const { data: farms } = useQuery({ queryKey: ["metrics-farms"], queryFn: () => base44.entities.FarmerListing.list("-created_date", 1000) });
+
   const activeResources = allResources?.filter(r => r.is_active);
+  const newLocations = allResources && farms ? [...allResources, ...farms] : undefined;
+  const monthCutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
+  const newThisMonth = newLocations?.filter(i => new Date(i.created_date).getTime() > monthCutoff).length;
   const tips = posts?.filter(p => p.category === "Resource Tip");
 
   const totalLikes = posts?.reduce((sum, p) => sum + (p.likes || 0), 0) ?? 0;
@@ -204,6 +209,8 @@ export default function MetricsTab() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <MetricCard icon={Users} label="Registered Users" value={users?.length} color="bg-blue-500" recent={countRecent(users)} />
         <MetricCard icon={MapPin} label="Active Resources" value={activeResources?.length} color="bg-green-600" recent={countRecent(activeResources)} />
+        <MetricCard icon={Sprout} label="Farms & Gardens" value={farms?.length} color="bg-lime-600" recent={countRecent(farms)} />
+        <MetricCard icon={MapPin} label="New Locations (30 days)" value={newThisMonth} color="bg-teal-600" recent={countRecent(newLocations)} emptyHint="Resources, farms and gardens added to the app." />
         <MetricCard icon={FileText} label="Total Posts" value={posts?.length} color="bg-purple-500" recent={countRecent(posts)} />
         <MetricCard
           icon={Star} label="Reviews" value={reviews?.length} color="bg-yellow-500"
