@@ -9,10 +9,13 @@ const BOTTOM = H - 64;
 
 const GREEN = [21, 128, 61];
 const INK = [24, 24, 27];
+const BODY = [63, 63, 70];
 const MUTED = [100, 116, 139];
 const RULE = [226, 232, 240];
 
-export function downloadBoardReport() {
+export const PDF_FILENAME = "Flint-Eats-App-Change-Report-2026.pdf";
+
+function buildPdf() {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   let y = M;
 
@@ -37,7 +40,7 @@ export function downloadBoardReport() {
     if (y + needed > BOTTOM) addPage();
   };
 
-  const paragraph = (text, { size = 10.5, color = INK, lineHeight = 15, indent = 0, width = CONTENT_W } = {}) => {
+  const paragraph = (text, { size = 10.5, color = BODY, lineHeight = 15, indent = 0, width = CONTENT_W } = {}) => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(size);
     doc.setTextColor(...color);
@@ -50,34 +53,33 @@ export function downloadBoardReport() {
   };
 
   const label = (text) => {
-    ensure(26);
-    y += 6;
+    ensure(28);
+    y += 8;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8);
     doc.setTextColor(...GREEN);
     doc.text(text.toUpperCase(), M + 12, y);
-    y += 12;
+    y += 13;
   };
 
-  const bullet = (text) => {
-    const indent = 24;
+  const bullet = (text, { indent = 24, size = 10, lineHeight = 14 } = {}) => {
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10);
+    doc.setFontSize(size);
     doc.setTextColor(...INK);
     const lines = doc.splitTextToSize(text, CONTENT_W - indent);
     lines.forEach((line, i) => {
-      ensure(14);
+      ensure(lineHeight);
       if (i === 0) {
         doc.setFillColor(...GREEN);
         doc.circle(M + 14, y - 3, 1.7, "F");
       }
       doc.text(line, M + indent, y);
-      y += 14;
+      y += lineHeight;
     });
     y += 2;
   };
 
-  // ── Cover band ────────────────────────────────────────────────────────────
+  // ── Page 1: cover ─────────────────────────────────────────────────────────
   doc.setFillColor(...GREEN);
   doc.rect(0, 0, W, 172, "F");
   doc.setFont("helvetica", "bold");
@@ -99,10 +101,10 @@ export function downloadBoardReport() {
   doc.setTextColor(...INK);
   doc.text("OVERVIEW", M, y);
   y += 18;
-  paragraph(REPORT.summary, { color: [63, 63, 70] });
+  paragraph(REPORT.summary);
   y += 10;
 
-  // ── At a glance ───────────────────────────────────────────────────────────
+  // At a glance
   const rows = [];
   for (let i = 0; i < REPORT.stats.length; i += 2) rows.push(REPORT.stats.slice(i, i + 2));
   const boxH = rows.length * 26 + 16;
@@ -125,9 +127,29 @@ export function downloadBoardReport() {
     });
     sy += 26;
   });
-  y = y - 8 + boxH + 24;
 
-  // ── Months ────────────────────────────────────────────────────────────────
+  // ── Page 2: executive summary ─────────────────────────────────────────────
+  addPage();
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...INK);
+  doc.text("EXECUTIVE SUMMARY", M, y);
+  y += 20;
+  REPORT.executiveSummary.paragraphs.forEach((text) => {
+    paragraph(text, { size: 10.5, lineHeight: 16 });
+    y += 9;
+  });
+  label("Key highlights");
+  REPORT.executiveSummary.highlights.forEach((text) => bullet(text));
+
+  // ── Month by month ────────────────────────────────────────────────────────
+  addPage();
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.setTextColor(...INK);
+  doc.text("MONTH BY MONTH", M, y);
+  y += 24;
+
   REPORT.months.forEach((month) => {
     ensure(64);
     y += 8;
@@ -153,11 +175,11 @@ export function downloadBoardReport() {
 
     if (hasBuild) {
       label("Product & build changes");
-      month.build.forEach(bullet);
+      month.build.forEach((text) => bullet(text));
     }
     if (hasActivity) {
       label("Activity & data");
-      month.activity.forEach(bullet);
+      month.activity.forEach((text) => bullet(text));
     }
     if (!hasBuild && !hasActivity) {
       ensure(16);
@@ -193,7 +215,7 @@ export function downloadBoardReport() {
   doc.setTextColor(...INK);
   doc.text("ABOUT THIS REPORT", M, y);
   y += 18;
-  REPORT.notes.forEach(bullet);
+  REPORT.notes.forEach((text) => bullet(text));
 
   // ── Footers ───────────────────────────────────────────────────────────────
   const total = doc.getNumberOfPages();
@@ -206,5 +228,49 @@ export function downloadBoardReport() {
     doc.text(`Page ${i} of ${total}`, W - M, H - 34, { align: "right" });
   }
 
-  doc.save("Flint-Eats-App-Change-Report-2026.pdf");
+  return doc;
+}
+
+/**
+ * Hands the finished PDF to the device so it lands in the user's Downloads / Files.
+ * 1. Native share sheet (mobile + native app): "Save to Files" / "Save to device".
+ * 2. Inside an embedded preview frame, a real browser tab, where saving works.
+ * 3. Direct download for desktop browsers.
+ */
+export async function downloadBoardReport() {
+  const doc = buildPdf();
+  const blob = new Blob([doc.output("arraybuffer")], { type: "application/pdf" });
+  const file = new File([blob], PDF_FILENAME, { type: "application/pdf" });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: "Flint Eats App Change Report" });
+      return "shared";
+    } catch (err) {
+      if (err && err.name === "AbortError") return "cancelled";
+    }
+  }
+
+  const url = URL.createObjectURL(blob);
+
+  const anchorDownload = () => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = PDF_FILENAME;
+    link.rel = "noopener";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  // Embedded previews block downloads; a real tab can save the PDF properly.
+  if (window.self !== window.top) {
+    const win = window.open(url, "_blank");
+    if (!win) anchorDownload();
+  } else {
+    anchorDownload();
+  }
+
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+  return "downloaded";
 }

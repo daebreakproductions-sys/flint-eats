@@ -1,10 +1,22 @@
-import { Download, Leaf } from "lucide-react";
+import { useState } from "react";
+import { Download, Leaf, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { REPORT } from "@/lib/boardReportData";
 import { downloadBoardReport } from "@/lib/boardReportPdf";
 import MonthSection from "@/components/report/MonthSection";
 
 export default function BoardReport() {
+  const [busy, setBusy] = useState(false);
+
+  const handleDownload = async () => {
+    setBusy(true);
+    try {
+      await downloadBoardReport();
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="max-w-3xl mx-auto px-4 py-6 pb-24 md:pb-10">
       <div className="rounded-2xl overflow-hidden border border-green-100 shadow-sm">
@@ -16,11 +28,16 @@ export default function BoardReport() {
           <p className="text-green-100 text-sm mt-2">{REPORT.period}</p>
           <p className="text-green-200 text-xs mt-1">Prepared {REPORT.prepared}</p>
           <Button
-            onClick={downloadBoardReport}
+            onClick={handleDownload}
+            disabled={busy}
             className="mt-5 w-full sm:w-auto bg-white text-green-800 hover:bg-green-50 font-semibold"
           >
-            <Download className="w-4 h-4 mr-2" /> Download PDF
+            {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+            {busy ? "Preparing PDF…" : "Download PDF"}
           </Button>
+          <p className="text-green-200 text-[11px] mt-2 leading-relaxed">
+            On a phone or tablet, choose “Save to Files” or “Save to device” when the share sheet opens.
+          </p>
         </div>
 
         <div className="bg-white p-5 sm:p-8">

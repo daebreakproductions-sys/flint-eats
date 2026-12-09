@@ -5,6 +5,18 @@ export const REPORT = {
   prepared: "December 9, 2026",
   summary:
     "Flint Eats connects Genesee County residents with healthy food resources, local growers, and community knowledge. Over the past twelve months the platform grew from an initial food resource map into a complete community resource: a 648-location directory, a learning library, a farmer and producer directory, an active community feed, and administrative tools for the organizations running it.",
+  executiveSummary: {
+    paragraphs: [
+      "Flint Eats went live in March 2026 and now serves as the region's single, searchable source of healthy food options: 648 food resource locations, 60 farms and gardens, a learning library, and an active community feed. The platform runs on mobile and desktop and is used by residents, growers and the organizations that run food programs.",
+      "The year's work moved through three phases: establishing the food resource directory and learning library (March through May), growing community participation through events, posts and comments (July through October), and hardening the platform for daily operation with member profiles, consistent administrative reporting, and a farmer and producer directory (November and December).",
+    ],
+    highlights: [
+      "648 locations mapped and searchable, including EBT, WIC and Double Up Food Bucks availability.",
+      "123 registered accounts and 83 community posts, with the strongest registration month in August (36 accounts) and the strongest posting month in October (28 posts).",
+      "60 farms, gardens and school gardens listed, with profiles that farmers and producers maintain themselves.",
+      "Administrative tools for moderation, member management, reporting and notifications, so staff can keep the directory current without developer support.",
+    ],
+  },
   stats: [
     { value: "648", label: "Food resource locations" },
     { value: "60", label: "Farms & gardens listed" },
