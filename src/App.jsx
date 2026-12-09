@@ -23,6 +23,7 @@ import { PovProvider } from '@/lib/PovContext';
 const Admin = lazy(() => import('@/pages/Admin'));
 const GeocodingTool = lazy(() => import('@/pages/GeocodingTool'));
 const DiagnosticTest = lazy(() => import('@/pages/DiagnosticTest'));
+const BoardReport = lazy(() => import('@/pages/BoardReport'));
 
 const PageSpinner = () => (
   <div className="flex justify-center items-center py-20">
@@ -82,6 +83,7 @@ const AuthenticatedApp = () => {
           <Route path="/Admin" element={<AdminRoute />} />
           <Route path="/Profile" element={<Profile />} />
           <Route path="/Feed" element={<Feed />} />
+          <Route path="/BoardReport" element={<Suspense fallback={<PageSpinner />}><BoardReport /></Suspense>} />
         </Route>
         <Route path="*" element={<PageNotFound />} />
       </Routes>

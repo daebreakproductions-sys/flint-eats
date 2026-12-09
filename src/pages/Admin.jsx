@@ -168,7 +168,12 @@ export default function Admin() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-6 pb-20 md:pb-6">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Admin Dashboard</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
+        <Button asChild variant="outline" size="sm" className="border-green-200 text-green-800 hover:bg-green-50">
+          <a href="/BoardReport">Board Report</a>
+        </Button>
+      </div>
 
       <Tabs defaultValue="resources">
         <div className="overflow-x-auto mb-4">
