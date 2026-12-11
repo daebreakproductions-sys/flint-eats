@@ -39,7 +39,9 @@ export default function FarmsTab() {
   const filtered = listings.filter(l => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return l.farm_name?.toLowerCase().includes(q) || l.owner_email?.toLowerCase().includes(q);
+    return l.farm_name?.toLowerCase().includes(q)
+      || l.email?.toLowerCase().includes(q)
+      || l.owner_email?.toLowerCase().includes(q);
   });
 
   return (
@@ -97,7 +99,9 @@ export default function FarmsTab() {
                       <span className="text-lg">🌾</span>
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{listing.farm_name}</p>
-                        <p className="text-xs text-gray-500 truncate">{listing.owner_email}</p>
+                        <p className="text-xs text-gray-500 truncate">
+                          {listing.email || listing.phone || "No contact email yet"}
+                        </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
