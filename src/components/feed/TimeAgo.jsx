@@ -1,9 +1,13 @@
 import { useState, useEffect } from "react";
 import { formatDistanceToNowStrict } from "date-fns";
+import { parseDate } from "@/lib/parseDate";
 
 function formatAgo(dateStr) {
-  if (!dateStr) return "";
-  const str = formatDistanceToNowStrict(new Date(dateStr));
+  const date = parseDate(dateStr);
+  if (!date) return "";
+  // Clock skew can put a brand-new post a few seconds ahead — never show "in X ago"
+  if (date.getTime() > Date.now()) return "just now";
+  const str = formatDistanceToNowStrict(date);
   return str
     .replace(" seconds", "s")
     .replace(" second", "s")

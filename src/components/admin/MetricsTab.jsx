@@ -3,6 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sprout, Users, MapPin, FileText, Star, MessageSquare, CalendarDays, TrendingUp, TrendingDown, Minus, Clock } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { parseDate } from "@/lib/parseDate";
 
 // How many of this entity were created in the last 7 days
 function countRecent(items) {
@@ -176,7 +177,7 @@ function RecentActivity({ posts, reviews, users }) {
               <span className="text-lg leading-none mt-0.5">{iconMap[item.type]}</span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm text-gray-800 truncate">{item.label}</p>
-                <p className="text-xs text-gray-400">{item.sub} · {formatDistanceToNow(new Date(item.date), { addSuffix: true })}</p>
+                <p className="text-xs text-gray-400">{item.sub} · {formatDistanceToNow(parseDate(item.date), { addSuffix: true })}</p>
               </div>
             </div>
           ))}

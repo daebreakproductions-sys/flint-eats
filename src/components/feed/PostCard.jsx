@@ -127,31 +127,31 @@ export default function PostCard({ post, currentUser, authorImageUrl }) {
       {/* Header */}
       <div className="p-4 pb-3">
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-start gap-3">
+          <div className="flex items-start gap-3 min-w-0">
             <div className="w-10 h-10 rounded-full bg-green-700 flex items-center justify-center shrink-0 overflow-hidden">
               {authorImageUrl
                 ? <img src={authorImageUrl} alt="" className="w-full h-full object-cover" onError={e => { e.target.style.display = "none"; e.target.nextSibling.style.display = "flex"; }} />
                 : null}
               <span className={`text-sm font-bold text-white ${authorImageUrl ? "hidden" : "flex"} items-center justify-center w-full h-full`}>{initials}</span>
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="font-semibold text-foreground text-sm">{post.author_name || post.author_email?.split("@")[0]}</p>
                 <Badge className={roleCfg.color + " text-xs py-0 rounded-full border-0"}>{roleCfg.label}</Badge>
               </div>
-              <div className="flex items-center gap-2 mt-0.5">
-                <p className="text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
+                <p className="text-xs text-muted-foreground whitespace-nowrap">
                    <TimeAgo date={post.created_date} />
                  </p>
                 {post.county && (
-                  <span className="flex items-center gap-0.5 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-0.5 text-xs text-muted-foreground whitespace-nowrap">
                     <MapPin className="w-3 h-3" /> {post.county} County, MI
                   </span>
                 )}
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 shrink-0">
             <Badge className="bg-muted text-muted-foreground text-xs rounded-full border-0">
               {post.category}
             </Badge>

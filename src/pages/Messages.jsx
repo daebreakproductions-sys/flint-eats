@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
+import { parseDate } from "@/lib/parseDate";
 
 function getInitials(name) {
   return (name || "?").split(" ").map(w => w[0]).join("").toUpperCase().slice(0, 2);
@@ -52,7 +53,7 @@ function ConversationList({ conversations, selected, onSelect, myEmail }) {
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between gap-2">
               <span className="font-semibold text-sm text-gray-900 truncate">{conv.otherName || conv.otherEmail}</span>
-              <span className="text-xs text-gray-400 shrink-0">{formatDistanceToNow(new Date(conv.last.created_date), { addSuffix: true })}</span>
+              <span className="text-xs text-gray-400 shrink-0">{formatDistanceToNow(parseDate(conv.last.created_date), { addSuffix: true })}</span>
             </div>
             {conv.resource_name && (
               <p className="text-xs text-green-700 flex items-center gap-1"><Building2 className="w-3 h-3" />{conv.resource_name}</p>
@@ -130,7 +131,7 @@ function MessageThread({ conv, myEmail, myName, onBack, qc }) {
               <div className={`max-w-[75%] rounded-2xl px-4 py-2.5 text-sm shadow-sm ${isMe ? "bg-green-700 text-white rounded-br-sm" : "bg-white text-gray-800 rounded-bl-sm border"}`}>
                 <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
                 <p className={`text-xs mt-1 ${isMe ? "text-green-200" : "text-gray-400"}`}>
-                  {formatDistanceToNow(new Date(msg.created_date), { addSuffix: true })}
+                  {formatDistanceToNow(parseDate(msg.created_date), { addSuffix: true })}
                 </p>
               </div>
             </div>
