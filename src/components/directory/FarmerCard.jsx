@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Map } from "lucide-react";
+import { MapPin, Map, Mail, Phone } from "lucide-react";
 
 export default function FarmerCard({ farm, onOpen }) {
   const navigate = useNavigate();
@@ -36,6 +36,22 @@ export default function FarmerCard({ farm, onOpen }) {
           {farm.description && <p className="mt-1 text-xs text-gray-500 line-clamp-2">{farm.description}</p>}
           {farm.produce?.length > 0 && (
             <p className="mt-1 text-xs text-gray-500 line-clamp-1">🌱 {farm.produce.join(" · ")}</p>
+          )}
+          {(farm.email || farm.phone) && (
+            <div className="mt-1.5 space-y-0.5 text-xs text-gray-600">
+              {farm.email && (
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Mail className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{farm.email}</span>
+                </div>
+              )}
+              {farm.phone && (
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Phone className="w-3 h-3 shrink-0" />
+                  <span className="truncate">{farm.phone}</span>
+                </div>
+              )}
+            </div>
           )}
           {farm.practices?.length > 0 && (
             <div className="flex flex-wrap gap-1 mt-1.5">

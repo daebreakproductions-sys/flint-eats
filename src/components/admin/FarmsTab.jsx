@@ -100,7 +100,11 @@ export default function FarmsTab() {
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{listing.farm_name}</p>
                         <p className="text-xs text-gray-500 truncate">
-                          {listing.email || listing.phone || "No contact email yet"}
+                          {listing.email
+                            ? `Email: ${listing.email}`
+                            : listing.phone
+                              ? `Phone: ${listing.phone}`
+                              : "No public contact listed"}
                         </p>
                       </div>
                     </div>

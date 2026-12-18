@@ -27,7 +27,8 @@
         "SeniorMealSite",
         "Pharmacy",
         "GasStation",
-        "Convenience"
+        "Convenience",
+        "Bakery"
       ],
       "default": "Convenience"
     },

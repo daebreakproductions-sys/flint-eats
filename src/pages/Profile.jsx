@@ -26,6 +26,24 @@ const QUICK_LINKS = [
   { label: "Learn", icon: BookOpen, to: "/Learn", color: "bg-orange-50 text-orange-700 border-orange-100" },
 ];
 
+function toForm(user) {
+  return {
+    full_name: user?.full_name || "",
+    organization: user?.organization || "",
+    phone: user?.phone || "",
+    bio: user?.bio || "",
+    header_image_url: user?.header_image_url || "",
+    profile_image_url: user?.profile_image_url || "",
+    vendor_business_name: user?.vendor_business_name || "",
+    vendor_description: user?.vendor_description || "",
+    vendor_website: user?.vendor_website || "",
+    vendor_accepts_ebt: user?.vendor_accepts_ebt || false,
+    vendor_accepts_dufb: user?.vendor_accepts_dufb || false,
+    account_type: user?.account_type || "resident",
+    favorite_foods: (user?.favorite_foods || []).join(", "),
+  };
+}
+
 function StatCard({ value, label, color = "text-green-700" }) {
   return (
     <div className="bg-white rounded-xl border p-4 flex flex-col items-center text-center shadow-sm">
@@ -60,21 +78,7 @@ export default function Profile() {
   });
 
   useEffect(() => {
-    if (user) setForm({
-      full_name: user.full_name || "",
-      organization: user.organization || "",
-      phone: user.phone || "",
-      bio: user.bio || "",
-      header_image_url: user.header_image_url || "",
-      profile_image_url: user.profile_image_url || "",
-      vendor_business_name: user.vendor_business_name || "",
-      vendor_description: user.vendor_description || "",
-      vendor_website: user.vendor_website || "",
-      vendor_accepts_ebt: user.vendor_accepts_ebt || false,
-      vendor_accepts_dufb: user.vendor_accepts_dufb || false,
-      account_type: user.account_type || "resident",
-      favorite_foods: (user.favorite_foods || []).join(", "),
-    });
+    if (user) setForm(toForm(user));
   }, [user]);
 
   const updateMutation = useMutation({
@@ -85,8 +89,22 @@ export default function Profile() {
       setEditing(false);
       toast.success("Profile updated!");
     },
-    onError: () => toast.error("Failed to save profile. Please try again."),
+    onError: (err) => toast.error(
+      err?.message ? `Couldn't save profile: ${err.message}` : "Couldn't save profile — check your connection and try again."
+    ),
   });
+
+  const saveProfile = () => updateMutation.mutate({
+    ...form,
+    favorite_foods: form.favorite_foods
+      ? form.favorite_foods.split(",").map(s => s.trim()).filter(Boolean)
+      : [],
+  });
+
+  const cancelEdit = () => {
+    setForm(toForm(user));
+    setEditing(false);
+  };
 
   const copyEmail = () => {
     navigator.clipboard.writeText(user?.email || "");
@@ -136,17 +154,17 @@ export default function Profile() {
       <div className="relative rounded-2xl overflow-hidden shadow-md">
         <div className="h-36 bg-gradient-to-br from-green-600 via-green-700 to-emerald-800"
           style={{
-            backgroundImage: form.header_image_url ? `url('${form.header_image_url}')` : "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800')",
+            backgroundImage: user?.header_image_url ? `url('${user.header_image_url}')` : "url('https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=800')",
             backgroundSize: "cover",
             backgroundPosition: "center",
-            backgroundBlendMode: form.header_image_url ? "normal" : "multiply"
+            backgroundBlendMode: user?.header_image_url ? "normal" : "multiply"
           }}
         />
         <div className="bg-white px-6 pt-0 pb-5">
           <div className="flex items-end justify-between -mt-10 mb-3">
             <div className="w-20 h-20 rounded-full border-4 border-white bg-green-700 flex items-center justify-center shadow-lg shrink-0 overflow-hidden">
-              {form.profile_image_url ? (
-                <img src={form.profile_image_url} alt="Profile" className="w-full h-full object-cover" />
+              {user?.profile_image_url ? (
+                <img src={user.profile_image_url} alt="Profile" className="w-full h-full object-cover" />
               ) : (
                 <span className="text-2xl font-bold text-white">{initials}</span>
               )}
@@ -158,16 +176,11 @@ export default function Profile() {
                 </Button>
               ) : (
                 <>
-                  <Button size="sm" className="bg-green-700 hover:bg-green-800" onClick={() => updateMutation.mutate({
-                      ...form,
-                      favorite_foods: form.favorite_foods
-                        ? form.favorite_foods.split(",").map(s => s.trim()).filter(Boolean)
-                        : [],
-                    })} disabled={updateMutation.isPending}>
+                  <Button size="sm" className="bg-green-700 hover:bg-green-800" onClick={saveProfile} disabled={updateMutation.isPending}>
                     <Save className="w-3.5 h-3.5 mr-1" /> Save
                   </Button>
 
-                  <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
+                  <Button size="sm" variant="outline" onClick={cancelEdit}>
                     <X className="w-3.5 h-3.5" />
                   </Button>
                 </>
@@ -307,6 +320,20 @@ export default function Profile() {
           )}
         </div>
       </div>
+
+      {/* Keeps Save reachable while editing on a phone */}
+      {editing && (
+        <div className="fixed left-0 right-0 bottom-[68px] md:bottom-4 z-40 px-4">
+          <div className="max-w-3xl mx-auto bg-white border shadow-lg rounded-xl p-2.5 flex items-center gap-2">
+            <p className="text-xs text-gray-500 flex-1">Save to keep your changes</p>
+            <Button size="sm" variant="outline" onClick={cancelEdit} className="min-h-[44px]">Cancel</Button>
+            <Button size="sm" onClick={saveProfile} disabled={updateMutation.isPending}
+              className="bg-green-700 hover:bg-green-800 min-h-[44px]">
+              <Save className="w-4 h-4 mr-1" /> {updateMutation.isPending ? "Saving…" : "Save"}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Stats Row */}
       <div className="grid grid-cols-3 gap-3">

@@ -6,6 +6,7 @@ export const TYPE_CONFIG = {
   Pharmacy:       { color: "#0891b2", emoji: "💊", label: "Pharmacy" },
   GasStation:     { color: "#ea580c", emoji: "⛽", label: "Gas Station" },
   Convenience:    { color: "#ca8a04", emoji: "🏪", label: "Convenience Store" },
+  Bakery:         { color: "#b45309", emoji: "🥖", label: "Bakery" },
 };
 
 // Farm directory listings shown on the map (not used for FoodResource forms)

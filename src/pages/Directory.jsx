@@ -21,6 +21,9 @@ const BENEFIT_BADGES = [
   { key: "wic_accepted", label: "WIC", cls: "bg-purple-100 text-purple-800" },
 ];
 
+// Only these places can take food benefits — a blank on others isn't a "no"
+const BENEFIT_TYPES = ["FoodPantry", "GroceryStore", "FarmersMarket", "Convenience", "Bakery"];
+
 function ResourceCard({ resource, onViewMap, onOpen }) {
   const cfg = TYPE_CONFIG[resource.type] || TYPE_CONFIG.Other;
   return (
@@ -64,6 +67,9 @@ function ResourceCard({ resource, onViewMap, onOpen }) {
             {BENEFIT_BADGES.filter(b => resource[b.key]).map(b => (
               <Badge key={b.key} className={b.cls + " text-xs"}>{b.label}</Badge>
             ))}
+            {BENEFIT_TYPES.includes(resource.type) && !BENEFIT_BADGES.some(b => resource[b.key]) && (
+              <Badge className="bg-gray-100 text-gray-500 text-xs font-normal">Benefits not confirmed</Badge>
+            )}
             {normalizeUrl(resource.url) && (
               <a href={normalizeUrl(resource.url)} target="_blank" rel="noopener noreferrer"
                 onClick={e => e.stopPropagation()}
@@ -269,7 +275,10 @@ export default function Directory() {
         </div>
       </div>
 
-      <p className="text-sm text-gray-500 mb-3">{filtered.length} locations found</p>
+      <p className="text-sm text-gray-500 mb-1">{filtered.length} locations found</p>
+      <p className="text-xs text-gray-400 mb-3">
+        Benefits appear only when confirmed — "not confirmed" means we haven't checked yet, so it's worth calling ahead.
+      </p>
 
       {isLoading ? (
         <div className="flex justify-center py-20">
