@@ -1,5 +1,4 @@
 import { jsPDF } from "jspdf";
-import { REPORT } from "@/lib/boardReportData";
 
 const W = 612;
 const H = 792;
@@ -15,7 +14,7 @@ const RULE = [226, 232, 240];
 
 export const PDF_FILENAME = "Flint-Eats-App-Change-Report-2026.pdf";
 
-function buildPdf() {
+function buildPdf(REPORT) {
   const doc = new jsPDF({ unit: "pt", format: "letter" });
   let y = M;
 
@@ -237,8 +236,8 @@ function buildPdf() {
  * 2. Inside an embedded preview frame, a real browser tab, where saving works.
  * 3. Direct download for desktop browsers.
  */
-export async function downloadBoardReport() {
-  const doc = buildPdf();
+export async function downloadBoardReport(REPORT) {
+  const doc = buildPdf(REPORT);
   const blob = new Blob([doc.output("arraybuffer")], { type: "application/pdf" });
   const file = new File([blob], PDF_FILENAME, { type: "application/pdf" });
 
